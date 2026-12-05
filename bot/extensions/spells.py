@@ -403,7 +403,9 @@ class Spells(commands.GroupCog, name="spell"):
                 new_line += f"+{param} {emojis.HEART}"
             case database.SpellEffects.modify_card_incoming_damage:
                 match disposition:
-                    case 0 | 1:
+                    case 0:
+                        new_line += f"{param}% {emojis.WARD}/{emojis.TRAP}"
+                    case 1:
                         new_line += f"{param}% {emojis.WARD}"
                     case 2:
                         new_line += f"+{param}% {emojis.TRAP}"
@@ -643,7 +645,9 @@ class Spells(commands.GroupCog, name="spell"):
             
             case database.SpellEffects.modify_over_time_duration:
                 match disposition:
-                    case 0 | 1:
+                    case 0:
+                        new_line += f"Add {emojis.HOT}/{emojis.DOT}"
+                    case 1:
                         new_line += f"Add {emojis.HOT}"
                     case 2:
                         new_line += f"Add {emojis.DOT}"
@@ -760,30 +764,49 @@ class Spells(commands.GroupCog, name="spell"):
                         
             case database.SpellEffects.reduce_over_time:
                 new_line += f"{param} {emojis.DOT}{emojis.ROUNDS}"
+                
             case database.SpellEffects.remove_aura:
-                new_line += f"Remove {emojis.AURA}"
+                match disposition:
+                    case 0:
+                        new_line += f"Remove {emojis.AURA}/{emojis.AURA_NEGATIVE}"
+                    case 1:
+                        new_line += f"Remove {emojis.AURA}"
+                    case 2:
+                        new_line += f"Remove {emojis.AURA_NEGATIVE}"
+                        
             case database.SpellEffects.remove_charm:
                 match disposition:
-                    case 0 | 1:
+                    case 0:
+                        new_line += f"Remove {param} {emojis.CHARM}/{emojis.CURSE}"
+                    case 1:
                         new_line += f"Remove {param} {emojis.CHARM}"
                     case 2:
                         new_line += f"Remove {param} {emojis.CURSE}"
+                        
             case database.SpellEffects.remove_combat_trigger_list:
                 new_line += "Remove Combat Trigger List"
+                
             case database.SpellEffects.remove_over_time:
                 match disposition:
-                    case 0 | 1:
+                    case 0:
+                        new_line += f"Remove {param} {emojis.HOT}/{emojis.DOT}"
+                    case 1:
                         new_line += f"Remove {param} {emojis.HOT}"
                     case 2:
                         new_line += f"Remove {param} {emojis.DOT}"
+                        
             case database.SpellEffects.remove_stun_block:
                 new_line += f"Remove {emojis.STUN_BLOCK}"
+                
             case database.SpellEffects.remove_ward:
                 match disposition:
-                    case 0 | 1:
+                    case 0:
+                        new_line += f"Remove {param} {emojis.WARD}/{emojis.JINX}"
+                    case 1:
                         new_line += f"Remove {param} {emojis.WARD}"
                     case 2:
                         new_line += f"Remove {param} {emojis.JINX}"
+                        
             case database.SpellEffects.reshuffle:
                 new_line += "Reshuffle"
             case database.SpellEffects.resume_pips:
@@ -797,24 +820,34 @@ class Spells(commands.GroupCog, name="spell"):
                 new_line += f"Summon {mob_name}"
             case database.SpellEffects.steal_charm:
                 match disposition:
-                    case 0 | 1:
+                    case 0:
+                        new_line += f"Steal {param} {emojis.CHARM}/{emojis.CURSE}"
+                    case 1:
                         new_line += f"Steal {param} {emojis.CHARM}"
                     case 2:
                         new_line += f"Steal {param} {emojis.CURSE}"
+                        
             case database.SpellEffects.steal_health:
                 new_line += f"{param} {school}{emojis.STEAL} ({heal_modifier*100}%)"
+                
             case database.SpellEffects.steal_over_time:
                 match disposition:
-                    case 0 | 1:
+                    case 0:
+                        new_line += f"Steal {param} {emojis.HOT}/{emojis.DOT}"
+                    case 1:
                         new_line += f"Steal {param} {emojis.HOT}"
                     case 2:
                         new_line += f"Steal {param} {emojis.DOT}"
+                        
             case database.SpellEffects.steal_ward:
                 match disposition:
-                    case 0 | 1:
+                    case 0:
+                        new_line += f"Steal {param} {emojis.WARD}/{emojis.JINX}"
+                    case 1:
                         new_line += f"Steal {param} {emojis.WARD}"
                     case 2:
                         new_line += f"Steal {param} {emojis.JINX}"
+                        
             case database.SpellEffects.stop_auto_pass:
                 new_line += "Stop Auto Pass"
             case database.SpellEffects.stop_vanish:
