@@ -732,11 +732,32 @@ class Spells(commands.GroupCog, name="spell"):
             case database.SpellEffects.protect_card_harmful:
                 new_line += f"Protect {emojis.JINX}"
             case database.SpellEffects.push_charm:
-                new_line += f"Push {param} {emojis.CURSE}"
+                match disposition:
+                    case 0:
+                        new_line += f"Push {emojis.CHARM}/{emojis.CURSE}"
+                    case 1:
+                        new_line += f"Push {emojis.CHARM}"
+                    case 2:
+                        new_line += f"Push {emojis.CURSE}"
+                        
             case database.SpellEffects.push_over_time:
-                new_line += f"Push {param} {emojis.DOT}"
+                match disposition:
+                    case 0:
+                        new_line += f"Push {emojis.DOT}/{emojis.HOT}"
+                    case 1:
+                        new_line += f"Push {emojis.HOT}"
+                    case 2:
+                        new_line += f"Push {emojis.DOT}"
+                
             case database.SpellEffects.push_ward:
-                new_line += f"Push {param} {emojis.JINX}"
+                match disposition:
+                    case 0:
+                        new_line += f"Push {emojis.WARD}/{emojis.JINX}"
+                    case 1:
+                        new_line += f"Push {emojis.WARD}"
+                    case 2:
+                        new_line += f"Push {emojis.JINX}"
+                        
             case database.SpellEffects.reduce_over_time:
                 new_line += f"{param} {emojis.DOT}{emojis.ROUNDS}"
             case database.SpellEffects.remove_aura:
