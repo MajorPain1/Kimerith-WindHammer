@@ -800,7 +800,7 @@ class Spells(commands.GroupCog, name="spell"):
                     case 0 | 1:
                         new_line += f"Steal {param} {emojis.CHARM}"
                     case 2:
-                        new_line += f"Push {param} {emojis.CURSE}"
+                        new_line += f"Steal {param} {emojis.CURSE}"
             case database.SpellEffects.steal_health:
                 new_line += f"{param} {school}{emojis.STEAL} ({heal_modifier*100}%)"
             case database.SpellEffects.steal_over_time:
@@ -808,13 +808,13 @@ class Spells(commands.GroupCog, name="spell"):
                     case 0 | 1:
                         new_line += f"Steal {param} {emojis.HOT}"
                     case 2:
-                        new_line += f"Push {param} {emojis.DOT}"
+                        new_line += f"Steal {param} {emojis.DOT}"
             case database.SpellEffects.steal_ward:
                 match disposition:
                     case 0 | 1:
                         new_line += f"Steal {param} {emojis.WARD}"
                     case 2:
-                        new_line += f"Push {param} {emojis.JINX}"
+                        new_line += f"Steal {param} {emojis.JINX}"
             case database.SpellEffects.stop_auto_pass:
                 new_line += "Stop Auto Pass"
             case database.SpellEffects.stop_vanish:
