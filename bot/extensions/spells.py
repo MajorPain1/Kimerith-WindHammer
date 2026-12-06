@@ -169,8 +169,9 @@ class Spells(commands.GroupCog, name="spell"):
         string = string.replace(" DamageOverTime", f" {emojis.DOT}").replace(" HealOverTime", f" {emojis.HOT}")
         string = string.replace(" Charm", f" {emojis.CHARM}/{emojis.CURSE}").replace(" Ward", f" {emojis.WARD}/{emojis.JINX}").replace(" OT", f" {emojis.DOT}/{emojis.HOT}")
         
-        if parent_target:
-            string = string.replace(" Target", database.replace_target_with_emoji_string(parent_target))
+        target_emoji = database.replace_target_with_emoji_string(parent_target)
+        if target_emoji:
+            string = string.replace(" Target", target_emoji)
         else:
             string = string.replace(" Target", "")
             
