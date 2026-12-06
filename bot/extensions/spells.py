@@ -171,11 +171,11 @@ class Spells(commands.GroupCog, name="spell"):
         
         target_emoji = database.replace_target_with_emoji_string(parent_target)
         if target_emoji:
-            string = string.replace(" Target", target_emoji)
+            string = string.replace(" Target", f" {target_emoji}")
         else:
             string = string.replace(" Target", "")
             
-        return string.replace(" on", "").replace(" has", "")
+        return string.replace(" on", "").replace(" has", "").replace(" Caster", f" {emojis.SELF}")
 
     def replace_consecutive_duplicates(self, input_string):
         # Split the input into lines
@@ -248,14 +248,19 @@ class Spells(commands.GroupCog, name="spell"):
 
         result = [value for idx, value in enumerate(sections) if idx not in indices_to_remove]
 
+        def remove_if_and_segment(text: str, target: str) -> str:
+            pattern = re.compile(r'(\bif\b)(.*?\band\b)', re.DOTALL | re.IGNORECASE)
+
+            def repl(m):
+                keyword, segment = m.group(1), m.group(2)
+                return keyword if target in segment else keyword + segment
+
+            return pattern.sub(repl, text)
+        
         reconstruct = []
         for section in result:
-            if "Target @" in section:
-                section = section.replace("Target @", f"{emojis.ELEMENTAL}/{emojis.SPIRIT}").replace("@", f"{emojis.CHROMATIC_TARGET}")
-            if "Caster @" in section:
-                section = section.replace(f"{emojis.SELF} @", f"{emojis.SELF} {emojis.ELEMENTAL}/{emojis.SPIRIT}").replace("@", f"{emojis.CHROMATIC_CASTER}")
-            reconstruct.append(section.replace(" Caster", "").replace(" Target", "").replace("@", f"{emojis.CHROMATIC_TARGET}"))
-        
+            reconstruct.append(remove_if_and_segment(section, "@").replace("@", f"{emojis.CHROMATIC_TARGET}"))
+
         return "\n\n".join(reconstruct)
     
     async def get_string_from_effect(self, effect, parent_is_x_pip=False, parent_is_convert=False):
@@ -1126,7 +1131,7 @@ class Spells(commands.GroupCog, name="spell"):
             if len(parsed_description) > 4000:
                 parsed_description = self.condense_conditionals(parsed_description)
             
-            parsed_description = parsed_description.replace(" Caster", f" {emojis.SELF}").replace("\n\n\n", "\n\n")
+            parsed_description = parsed_description.replace("\n\n\n", "\n\n")
             
             
 
