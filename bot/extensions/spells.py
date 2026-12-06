@@ -168,7 +168,12 @@ class Spells(commands.GroupCog, name="spell"):
             
         string = string.replace(" DamageOverTime", f" {emojis.DOT}").replace(" HealOverTime", f" {emojis.HOT}")
         string = string.replace(" Charm", f" {emojis.CHARM}/{emojis.CURSE}").replace(" Ward", f" {emojis.WARD}/{emojis.JINX}").replace(" OT", f" {emojis.DOT}/{emojis.HOT}")
-        string = string.replace(" Target", database.replace_target_with_emoji_string(parent_target))
+        
+        if parent_target:
+            string = string.replace(" Target", database.replace_target_with_emoji_string(parent_target))
+        else:
+            string = string.replace(" Target", "")
+            
         return string.replace(" on", "").replace(" has", "")
 
     def replace_consecutive_duplicates(self, input_string):
