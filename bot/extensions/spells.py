@@ -986,7 +986,6 @@ class Spells(commands.GroupCog, name="spell"):
                 
                 case 3 | 7: # class ConditionalSpellEffect, ShadowPactSpellEffect
                     await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level, parent_target=target, parent_id=effect_id)
-                    effect_string.append(f":\n")
                 
                 case 1:
                     effect_string.append(f"\nRandom:\n")
