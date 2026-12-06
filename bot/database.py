@@ -1172,3 +1172,34 @@ def _make_placeholders(count: int) -> str:
 def sql_chunked(lst, size):
     for i in range(0, len(lst), size):
         yield lst[i:i + size]
+
+def replace_target_with_emoji_string(target: EffectTarget):
+    match target:
+        case EffectTarget.enemy_team_all_at_once | EffectTarget.enemy_team:
+            return f"{ALL_ENEMIES_SQUARE}"
+        case EffectTarget.spell | EffectTarget.specific_spells:
+            return f"{ENCHANTMENT}"
+        case EffectTarget.self:
+            return f"{SELF}"
+        case EffectTarget.enemy_single:
+            return f"{ALL_ENEMIES}"
+        case EffectTarget.friendly_team | EffectTarget.friendly_team_all_at_once:
+            return f"{ALL_FRIENDS_SQUARE}"
+        case EffectTarget.friendly_single:
+            return f"{ALL_FRIENDS}"
+        case EffectTarget.target_global:
+            return f"{GLOBAL}"
+        case EffectTarget.minion:
+            return f"{MINION}"
+        case EffectTarget.multi_target_enemy:
+            return f"{ALL_ENEMIES_SELECT}"
+        case EffectTarget.multi_target_friendly:
+            return f"{ALL_FRIENDS_SELECT}"
+        case EffectTarget.friendly_minion:
+            return f"{ALL_FRIENDS_SQUARE}{MINION}"
+        case EffectTarget.enemy_minion:
+            return f"{ALL_ENEMIES_SQUARE}{MINION}"
+        case EffectTarget.target_minion:
+            return f"{ALL_ENEMIES}{MINION}"
+        case EffectTarget.caster_minion:
+            return f"{ALL_FRIENDS}{MINION}"

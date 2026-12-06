@@ -140,7 +140,7 @@ class Spells(commands.GroupCog, name="spell"):
         res = sorted(res, key=lambda effect: effect[1])
         return res
     
-    def replace_condition_with_emojis(self, string, use_blade_trap=False):
+    def replace_condition_with_emojis(self, string, parent_target: database.EffectTarget, use_blade_trap=False):
         target_full_pattern = r"(?i)\bnot Target School (Death|Fire|Ice|Life|Myth|Storm)\b" \
                     r"(?: and not Target School (?!\1)(Death|Fire|Ice|Life|Myth|Storm))" \
                     r"(?: and not Target School (?!\1|\2)(Death|Fire|Ice|Life|Myth|Storm))" \
@@ -168,6 +168,7 @@ class Spells(commands.GroupCog, name="spell"):
             
         string = string.replace(" DamageOverTime", f" {emojis.DOT}").replace(" HealOverTime", f" {emojis.HOT}")
         string = string.replace(" Charm", f" {emojis.CHARM}/{emojis.CURSE}").replace(" Ward", f" {emojis.WARD}/{emojis.JINX}").replace(" OT", f" {emojis.DOT}/{emojis.HOT}")
+        string = string.replace(" Target", database.replace_target_with_emoji_string(parent_target))
         return string.replace(" on", "").replace(" has", "")
 
     def replace_consecutive_duplicates(self, input_string):
@@ -956,49 +957,22 @@ class Spells(commands.GroupCog, name="spell"):
             new_line = new_line.replace("+", "1: ")
             new_line = new_line.replace("% ", f"% of effect to ")
         
-        match target:
-            case database.EffectTarget.enemy_team_all_at_once | database.EffectTarget.enemy_team:
-                new_line += f" {emojis.ALL_ENEMIES_SQUARE}"
-            case database.EffectTarget.spell | database.EffectTarget.specific_spells:
-                new_line += f" {emojis.ENCHANTMENT}"
-            case database.EffectTarget.self:
-                new_line += f" {emojis.SELF}"
-            case database.EffectTarget.enemy_single:
-                new_line += f" {emojis.ALL_ENEMIES}"
-            case database.EffectTarget.friendly_team | database.EffectTarget.friendly_team_all_at_once:
-                new_line += f" {emojis.ALL_FRIENDS_SQUARE}"
-            case database.EffectTarget.friendly_single:
-                new_line += f" {emojis.ALL_FRIENDS}"
-            case database.EffectTarget.target_global:
-                new_line += f" {emojis.GLOBAL}"
-            case database.EffectTarget.minion:
-                new_line += f" {emojis.MINION}"
-            case database.EffectTarget.multi_target_enemy:
-                new_line += f" {emojis.ALL_ENEMIES_SELECT}"
-            case database.EffectTarget.multi_target_friendly:
-                new_line += f" {emojis.ALL_FRIENDS_SELECT}"
-            case database.EffectTarget.friendly_minion:
-                new_line += f" {emojis.ALL_FRIENDS_SQUARE}{emojis.MINION}"
-            case database.EffectTarget.enemy_minion:
-                new_line += f" {emojis.ALL_ENEMIES_SQUARE}{emojis.MINION}"
-            case database.EffectTarget.target_minion:
-                new_line += f" {emojis.ALL_ENEMIES}{emojis.MINION}"
-            case database.EffectTarget.caster_minion:
-                new_line += f" {emojis.ALL_FRIENDS}{emojis.MINION}"
-            
+        new_line += " "
+        new_line += database.replace_target_with_emoji_string(target)
         
         if effect_type != 0:
             return new_line
         else:
             return ""
     
-    async def recursive_generate_effect_string(self, spell_effects, effect_string, nested_level=0, parent_is_x_pip=False, parent_is_convert=False, parent_id=-1):
+    async def recursive_generate_effect_string(self, spell_effects, effect_string, nested_level=0, parent_is_x_pip=False, parent_is_convert=False, parent_target=None, parent_id=-1):
         for effect in spell_effects:
             if effect[2] != parent_id:
                 continue
             
             effect_id = effect[0]
             effect_class = effect[4]
+            target = database.EffectTarget(effect[7])
             effect_type = database.SpellEffects(effect[8])
             condition = effect[16]
 
@@ -1007,30 +981,34 @@ class Spells(commands.GroupCog, name="spell"):
                 effect_string.append(f"{new_line}\n")
             
             match effect_class:
-                case 0:
-                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_id=effect_id)
+                case 0: # class SpellEffect
+                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_target=target, parent_id=effect_id)
                 
-                case 3 | 5 | 7:
-                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level, parent_id=effect_id)
+                case 3 | 7: # class ConditionalSpellEffect, ShadowPactSpellEffect
+                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level, parent_target=target, parent_id=effect_id)
+                    effect_string.append(f":\n")
                 
                 case 1:
                     effect_string.append(f"\nRandom:\n")
-                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_id=effect_id)
+                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_target=target, parent_id=effect_id)
                     effect_string.append("\n")
                 
                 case 2:
                     effect_string.append(f"\nVariable:\n")
-                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_is_x_pip=True, parent_id=effect_id)
+                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_target=target, parent_is_x_pip=True, parent_id=effect_id)
                     effect_string.append("\n")
                     
                 case 4:
-                    effect_string.append(f"\n{self.replace_condition_with_emojis(condition)}:\n")
-                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_id=effect_id)
+                    effect_string.append(f"\n{self.replace_condition_with_emojis(condition, parent_target)}:\n")
+                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_target=target, parent_id=effect_id)
                     effect_string.append("\n")
-                    
+                
+                case 5: # class TargetSpellEffect
+                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level, parent_target=target, parent_id=effect_id)
+                 
                 case 6:
-                    effect_string.append(f"\n{self.replace_condition_with_emojis(condition, use_blade_trap=True)}:\n")
-                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_is_convert=True, parent_id=effect_id)
+                    effect_string.append(f"\n{self.replace_condition_with_emojis(condition, parent_target, use_blade_trap=True)}:\n")
+                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_target=target, parent_is_convert=True, parent_id=effect_id)
                     effect_string.append("\n")
                     
 
@@ -1143,7 +1121,7 @@ class Spells(commands.GroupCog, name="spell"):
             if len(parsed_description) > 4000:
                 parsed_description = self.condense_conditionals(parsed_description)
             
-            parsed_description = parsed_description.replace(" Caster", f" {emojis.SELF}").replace(" Target", "").replace("\n\n\n", "\n\n")
+            parsed_description = parsed_description.replace(" Caster", f" {emojis.SELF}").replace("\n\n\n", "\n\n")
             
             
 
