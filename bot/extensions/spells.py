@@ -168,14 +168,15 @@ class Spells(commands.GroupCog, name="spell"):
             
         string = string.replace(" DamageOverTime", f" {emojis.DOT}").replace(" HealOverTime", f" {emojis.HOT}")
         string = string.replace(" Charm", f" {emojis.CHARM}/{emojis.CURSE}").replace(" Ward", f" {emojis.WARD}/{emojis.JINX}").replace(" OT", f" {emojis.DOT}/{emojis.HOT}").replace(" Aura", f" {emojis.AURA}/{emojis.AURA_NEGATIVE}")
-        
+        string = string.replace(" Caster Team", f" {emojis.ALL_FRIENDS_SQUARE}").replace(" Enemy Team", f" {emojis.ALL_ENEMIES_SQUARE}").replace(" Minion", f" {emojis.MINION}")
+   
         target_emoji = database.replace_target_with_emoji_string(parent_target)
         if target_emoji:
             string = string.replace(" Target", f" {target_emoji}")
         else:
             string = string.replace(" Target", "")
         
-        string = string.replace(" Ally Team", f" {emojis.ALL_FRIENDS_SQUARE}").replace(" Enemy Team", f" {emojis.ALL_ENEMIES_SQUARE}").replace(" Minion", f" {emojis.MINION}")
+        string.replace(f" {emojis.ALL_ENEMIES} Team", f" {emojis.ALL_ENEMIES_SQUARE}")
         
         string = string.replace(" HP", f" {emojis.HEALTH}")
         
