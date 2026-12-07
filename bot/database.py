@@ -1196,13 +1196,13 @@ def replace_target_with_emoji_string(target: EffectTarget):
         case EffectTarget.multi_target_friendly:
             return f"{ALL_FRIENDS_SELECT}"
         case EffectTarget.friendly_minion:
-            return f"{ALL_FRIENDS_SQUARE}{MINION}"
+            return f"{ALL_FRIENDS}{MINION}"
         case EffectTarget.enemy_minion:
-            return f"{ALL_ENEMIES_SQUARE}{MINION}"
+            return f"{ALL_ENEMIES}{MINION}"
         case EffectTarget.target_minion:
             return f"{ALL_ENEMIES}{MINION}"
         case EffectTarget.caster_minion:
-            return f"{ALL_FRIENDS}{MINION}"
+            return f"{SELF}{MINION}"
         case EffectTarget.friendly_single_not_me:
             return f"{ALL_FRIENDS} (no {SELF})"
 
