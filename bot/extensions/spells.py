@@ -177,6 +177,8 @@ class Spells(commands.GroupCog, name="spell"):
         
         string = string.replace(" Ally Team", f" {emojis.ALL_FRIENDS_SQUARE}").replace(" Enemy Team", f" {emojis.ALL_ENEMIES_SQUARE}").replace(" Minion", f" {emojis.MINION}")
         
+        string = string.replace(" HP", f" {emojis.HEALTH}")
+        
         return string.replace(" on", "").replace(" has", "").replace(" Caster", f" {emojis.SELF}")
 
     def replace_consecutive_duplicates(self, input_string):
