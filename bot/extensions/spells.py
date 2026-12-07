@@ -176,7 +176,7 @@ class Spells(commands.GroupCog, name="spell"):
         else:
             string = string.replace(" Target", "")
         
-        string = string.replace(f" {emojis.ALL_ENEMIES} Team", f" {emojis.ALL_ENEMIES_SQUARE}").replace(f" {emojis.ALL_FRIENDS} Team", f" {emojis.ALL_FRIENDS_SQUARE}")
+        string = string.replace(f" {emojis.ALL_ENEMIES} Team", f" {emojis.ALL_ENEMIES_SQUARE}").replace(f" {emojis.ALL_FRIENDS} Team", f" {emojis.ALL_FRIENDS_SQUARE}").replace(" Team", "")
         
         string = string.replace(" HP", f" {emojis.HEALTH}")
         
