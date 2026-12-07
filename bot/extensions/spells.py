@@ -159,7 +159,7 @@ class Spells(commands.GroupCog, name="spell"):
         string = string.replace(" Target Secondary", f" {emojis.WEAVING_TARGET}")
         string = string.replace(" School Fire", f" {emojis.FIRE}").replace(" School Storm", f" {emojis.STORM}").replace(" School Ice", f" {emojis.ICE}").replace(" School Myth", f" {emojis.MYTH}").replace(" School Life", f" {emojis.LIFE}").replace(" School Death", f" {emojis.DEATH}").replace(" School Balance", f" {emojis.BALANCE}")
         string = string.replace(" School", "")
-        string = string.replace(" Shield", f" {emojis.WARD}").replace(" Weakness", f" {emojis.CURSE}").replace(" DOT", f" {emojis.DOT}").replace(" HOT", f" {emojis.HOT}").replace(" Negative Aura", f" {emojis.AURA_NEGATIVE}").replace(" Aura", f" {emojis.AURA}")
+        string = string.replace(" Shield", f" {emojis.WARD}").replace(" Weakness", f" {emojis.CURSE}").replace(" DOT", f" {emojis.DOT}").replace(" HOT", f" {emojis.HOT}").replace(" Negative Aura", f" {emojis.AURA_NEGATIVE}").replace(" Positive Aura", f" {emojis.AURA}")
         
         if not use_blade_trap:
             string = string.replace(" Blade", f" {emojis.CHARM}").replace(" Trap", f" {emojis.JINX}")
@@ -167,7 +167,7 @@ class Spells(commands.GroupCog, name="spell"):
             string = string.replace(" Blade", f" {emojis.BLADE}").replace(" Trap", f" {emojis.TRAP}")
             
         string = string.replace(" DamageOverTime", f" {emojis.DOT}").replace(" HealOverTime", f" {emojis.HOT}")
-        string = string.replace(" Charm", f" {emojis.CHARM}/{emojis.CURSE}").replace(" Ward", f" {emojis.WARD}/{emojis.JINX}").replace(" OT", f" {emojis.DOT}/{emojis.HOT}")
+        string = string.replace(" Charm", f" {emojis.CHARM}/{emojis.CURSE}").replace(" Ward", f" {emojis.WARD}/{emojis.JINX}").replace(" OT", f" {emojis.DOT}/{emojis.HOT}").replace(" Aura", f" {emojis.AURA}/{emojis.AURA_NEGATIVE}")
         
         target_emoji = database.replace_target_with_emoji_string(parent_target)
         if target_emoji:
