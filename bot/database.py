@@ -1203,3 +1203,5 @@ def replace_target_with_emoji_string(target: EffectTarget):
             return f"{ALL_ENEMIES}{MINION}"
         case EffectTarget.caster_minion:
             return f"{ALL_FRIENDS}{MINION}"
+        case EffectTarget.friendly_single_not_me:
+            return f"{ALL_FRIENDS} (no {SELF})"
