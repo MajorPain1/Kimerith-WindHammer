@@ -755,29 +755,29 @@ class Spells(commands.GroupCog, name="spell"):
             case database.SpellEffects.push_charm:
                 match disposition:
                     case 0:
-                        new_line += f"Push {emojis.CHARM}/{emojis.CURSE}"
+                        new_line += f"Push {param} {emojis.CHARM}/{emojis.CURSE}"
                     case 1:
-                        new_line += f"Push {emojis.CHARM}"
+                        new_line += f"Push {param} {emojis.CHARM}"
                     case 2:
-                        new_line += f"Push {emojis.CURSE}"
+                        new_line += f"Push {param} {emojis.CURSE}"
                         
             case database.SpellEffects.push_over_time:
                 match disposition:
                     case 0:
-                        new_line += f"Push {emojis.DOT}/{emojis.HOT}"
+                        new_line += f"Push {param} {emojis.DOT}/{emojis.HOT}"
                     case 1:
-                        new_line += f"Push {emojis.HOT}"
+                        new_line += f"Push {param} {emojis.HOT}"
                     case 2:
-                        new_line += f"Push {emojis.DOT}"
+                        new_line += f"Push {param} {emojis.DOT}"
                 
             case database.SpellEffects.push_ward:
                 match disposition:
                     case 0:
-                        new_line += f"Push {emojis.WARD}/{emojis.JINX}"
+                        new_line += f"Push {param} {emojis.WARD}/{emojis.JINX}"
                     case 1:
-                        new_line += f"Push {emojis.WARD}"
+                        new_line += f"Push {param} {emojis.WARD}"
                     case 2:
-                        new_line += f"Push {emojis.JINX}"
+                        new_line += f"Push {param} {emojis.JINX}"
                         
             case database.SpellEffects.reduce_over_time:
                 new_line += f"{param} {emojis.DOT}{emojis.ROUNDS}"
@@ -880,27 +880,27 @@ class Spells(commands.GroupCog, name="spell"):
             case database.SpellEffects.swap_charm:
                 match disposition:
                     case 0:
-                        new_line += f"Swap {emojis.CHARM}/{emojis.CURSE}"
+                        new_line += f"Swap {param} {emojis.CHARM}/{emojis.CURSE}"
                     case 1:
-                        new_line += f"Swap {emojis.CHARM}"
+                        new_line += f"Swap {param} {emojis.CHARM}"
                     case 2:
-                        new_line += f"Swap {emojis.CURSE}"
+                        new_line += f"Swap {param} {emojis.CURSE}"
             case database.SpellEffects.swap_over_time:
                 match disposition:
                     case 0:
-                        new_line += f"Swap {emojis.DOT}/{emojis.HOT}"
+                        new_line += f"Swap {param} {emojis.DOT}/{emojis.HOT}"
                     case 1:
-                        new_line += f"Swap {emojis.HOT}"
+                        new_line += f"Swap {param} {emojis.HOT}"
                     case 2:
-                        new_line += f"Swap {emojis.DOT}"
+                        new_line += f"Swap {param} {emojis.DOT}"
             case database.SpellEffects.swap_ward:
                 match disposition:
                     case 0:
-                        new_line += f"Swap {emojis.WARD}/{emojis.JINX}"
+                        new_line += f"Swap {param} {emojis.WARD}/{emojis.JINX}"
                     case 1:
-                        new_line += f"Swap {emojis.WARD}"
+                        new_line += f"Swap {param} {emojis.WARD}"
                     case 2:
-                        new_line += f"Swap {emojis.JINX}"
+                        new_line += f"Swap {param} {emojis.JINX}"
             case database.SpellEffects.taunt:
                 new_line += f"Taunt"
             case database.SpellEffects.un_polymorph:
