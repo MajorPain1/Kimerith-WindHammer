@@ -198,6 +198,10 @@ class Spells(commands.GroupCog, name="spell"):
             " 1": "",
             " Caster": f" {emojis.SELF}",
         }
+        
+        if not use_blade_trap:
+            replacement_dict[" Blade"] = f" {emojis.CHARM}"
+            replacement_dict[" Trap"] = f" {emojis.JINX}"
    
         target_emoji = database.replace_target_with_emoji_string(parent_target)
         if target_emoji:
