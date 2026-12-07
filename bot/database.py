@@ -1205,3 +1205,23 @@ def replace_target_with_emoji_string(target: EffectTarget):
             return f"{ALL_FRIENDS}{MINION}"
         case EffectTarget.friendly_single_not_me:
             return f"{ALL_FRIENDS} (no {SELF})"
+
+def replace_with_protected_emojis(string: str):
+    protected_effect_dict = {
+        f"{HOT}": f"{PHOT}",
+        f"{JINX}": f"{PJINX}",
+        f"{CHARM}": f"{PCHARM}",
+        f"{ABSORB}": f"{PABSORB}",
+        f"{BLADE}": f"{PBLADE}",
+        f"{CURSE}": f"{PCURSE}",
+        f"{DOT}": f"{PDOT}",
+        f"{BOMB}": f"{PBOMB}",
+        f"{TRAP}": f"{PTRAP}",
+        f"{WARD}": f"{PWARD}",
+    }
+    
+    ret = string
+    for key, value in protected_effect_dict.items():
+        ret = ret.replace(key, value)
+    
+    return ret

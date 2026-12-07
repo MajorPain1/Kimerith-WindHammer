@@ -155,20 +155,49 @@ class Spells(commands.GroupCog, name="spell"):
                     r"(?: and not Caster School (?!\1|\2|\3|\4)(Death|Fire|Ice|Life|Myth|Storm))" \
                     r"(?: and not Caster School (?!\1|\2|\3|\4|\5)(Death|Fire|Ice|Life|Myth|Storm))"
         string = re.sub(caster_full_pattern, f"{emojis.SELF}{emojis.BALANCE}", string)
-        string = string.replace(" Caster Secondary", f" {emojis.WEAVING_CASTER}")
-        string = string.replace(" Target Secondary", f" {emojis.WEAVING_TARGET}")
-        string = string.replace(" School Fire", f" {emojis.FIRE}").replace(" School Storm", f" {emojis.STORM}").replace(" School Ice", f" {emojis.ICE}").replace(" School Myth", f" {emojis.MYTH}").replace(" School Life", f" {emojis.LIFE}").replace(" School Death", f" {emojis.DEATH}").replace(" School Balance", f" {emojis.BALANCE}")
-        string = string.replace(" School", "")
-        string = string.replace(" Shield", f" {emojis.WARD}").replace(" Weakness", f" {emojis.CURSE}").replace(" DOT", f" {emojis.DOT}").replace(" HOT", f" {emojis.HOT}").replace(" Negative Aura", f" {emojis.AURA_NEGATIVE}").replace(" Positive Aura", f" {emojis.AURA}")
         
-        if not use_blade_trap:
-            string = string.replace(" Blade", f" {emojis.CHARM}").replace(" Trap", f" {emojis.JINX}")
-        else:
-            string = string.replace(" Blade", f" {emojis.BLADE}").replace(" Trap", f" {emojis.TRAP}")
-            
-        string = string.replace(" DamageOverTime", f" {emojis.DOT}").replace(" HealOverTime", f" {emojis.HOT}")
-        string = string.replace(" Charm", f" {emojis.CHARM}/{emojis.CURSE}").replace(" Ward", f" {emojis.WARD}/{emojis.JINX}").replace(" OT", f" {emojis.DOT}/{emojis.HOT}").replace(" Aura", f" {emojis.AURA}/{emojis.AURA_NEGATIVE}")
-        string = string.replace(" Caster Team", f" {emojis.ALL_FRIENDS_SQUARE}").replace(" Enemy Team", f" {emojis.ALL_ENEMIES_SQUARE}").replace(" Minion", f" {emojis.MINION}")
+        replacement_dict = {
+            " Caster Secondary": f" {emojis.WEAVING_CASTER}",
+            " Secondary": f" {emojis.WEAVING_TARGET}",
+            " School Fire": f" {emojis.FIRE}",
+            " School Storm": f" {emojis.STORM}",
+            " School Ice": f" {emojis.ICE}",
+            " School Myth": f" {emojis.MYTH}",
+            " School Life": f" {emojis.LIFE}",
+            " School Death": f" {emojis.DEATH}",
+            " School Balance": f" {emojis.BALANCE}",
+            " School": "",
+            " Shield": f" {emojis.WARD}",
+            " Weakness": f" {emojis.CURSE}",
+            " DOT": f" {emojis.DOT}",
+            " HOT": f" {emojis.HOT}",
+            " Negative Aura": f" {emojis.AURA_NEGATIVE}",
+            " Positive Aura": f" {emojis.AURA}",
+            " Positive Afterlife": f" {emojis.AFTERLIFE}",
+            " Negative Afterlife": f" {emojis.NEGATIVE_AFTERLIFE}",
+            " Taunt": f" {emojis.THREAT}",
+            " Pacify": f" {emojis.PACIFY}",
+            " DamageOverTime": f" {emojis.DOT}",
+            " HealOverTime": f" {emojis.HOT}",
+            " Charm": f" {emojis.CHARM}/{emojis.CURSE}",
+            " Ward": f" {emojis.WARD}/{emojis.JINX}",
+            " OT": f" {emojis.DOT}/{emojis.HOT}",
+            " Aura": f" {emojis.AURA}/{emojis.AURA_NEGATIVE}",
+            " Caster Team": f" {emojis.ALL_FRIENDS_SQUARE}",
+            " Enemy Team": f" {emojis.ALL_ENEMIES_SQUARE}",
+            " Minion": f" {emojis.MINION}",
+            " Blade": f" {emojis.BLADE}",
+            " Trap": f" {emojis.TRAP}",
+            " HP": f" {emojis.HEALTH}",
+            f" {emojis.ALL_ENEMIES} Team": f" {emojis.ALL_ENEMIES_SQUARE}",
+            f" {emojis.ALL_FRIENDS} Team": f" {emojis.ALL_FRIENDS_SQUARE}",
+            " Team": "",
+            " on": "",
+            " has": "",
+            " Any": "",
+            " 1": "",
+            " Caster": f" {emojis.SELF}",
+        }
    
         target_emoji = database.replace_target_with_emoji_string(parent_target)
         if target_emoji:
@@ -176,11 +205,10 @@ class Spells(commands.GroupCog, name="spell"):
         else:
             string = string.replace(" Target", "")
         
-        string = string.replace(f" {emojis.ALL_ENEMIES} Team", f" {emojis.ALL_ENEMIES_SQUARE}").replace(f" {emojis.ALL_FRIENDS} Team", f" {emojis.ALL_FRIENDS_SQUARE}").replace(" Team", "")
+        for key, value in replacement_dict.items():
+            string = string.replace(key, value)
         
-        string = string.replace(" HP", f" {emojis.HEALTH}")
-        
-        return string.replace(" on", "").replace(" has", "").replace(" Caster", f" {emojis.SELF}")
+        return string
 
     def replace_consecutive_duplicates(self, input_string):
         # Split the input into lines
@@ -293,17 +321,9 @@ class Spells(commands.GroupCog, name="spell"):
         
         match effect_type:
             case database.SpellEffects.absorb_damage:
-                if protected:
-                    new_line += f"{param} {school}{emojis.PABSORB}"
-                else:
-                    new_line += f"{param} {school}{emojis.ABSORB}"
-                    
+                new_line += f"{param} {school}{emojis.ABSORB}"
             case database.SpellEffects.absorb_heal:
-                if protected:
-                    new_line += f"{param} {emojis.HEART}{emojis.PABSORB}"
-                else:
-                    new_line += f"{param} {emojis.HEART}{emojis.ABSORB}"
-                    
+                new_line += f"{param} {emojis.HEART}{emojis.ABSORB}"
             case database.SpellEffects.add_combat_trigger_list:
                 new_line += f"Add to Combat Trigger List"
             case database.SpellEffects.add_spell_to_deck:
@@ -319,23 +339,11 @@ class Spells(commands.GroupCog, name="spell"):
             case database.SpellEffects.backlash_damage:
                 new_line += f"{school} Backlash"
             case database.SpellEffects.cloaked_charm:
-                if protected:
-                    new_line += f"{param}% {emojis.CLOAK}{school}{emojis.PCHARM}"
-                else:
-                    new_line += f"{param}% {emojis.CLOAK}{school}{emojis.CHARM}"
-                
+                new_line += f"{param}% {emojis.CLOAK}{school}{emojis.CHARM}"
             case database.SpellEffects.cloaked_ward:
-                if protected:
-                    new_line += f"{param}% {emojis.CLOAK}{school}{emojis.PWARD}"
-                else:
-                    new_line += f"{param}% {emojis.CLOAK}{school}{emojis.WARD}"
-                
+                new_line += f"{param}% {emojis.CLOAK}{school}{emojis.WARD}"
             case database.SpellEffects.cloaked_ward_no_remove:
-                if protected:
-                    new_line += f"{param}% {emojis.CLOAK}{school}{emojis.PWARD} No Remove"
-                else:
-                    new_line += f"{param}% {emojis.CLOAK}{school}{emojis.WARD} No Remove"
-                
+                new_line += f"{param}% {emojis.CLOAK}{school}{emojis.WARD} No Remove"
             case database.SpellEffects.clue:
                 new_line += f"Spy {param}{emojis.ROUNDS}"
             case database.SpellEffects.collect_essence:
@@ -351,20 +359,13 @@ class Spells(commands.GroupCog, name="spell"):
             case database.SpellEffects.damage_no_crit:
                 new_line += f"{param} {school}{emojis.DAMAGE} No Crit"
             case database.SpellEffects.damage_over_time:
-                if protected:
-                    new_line += f"{param} {school}{emojis.PDOT}"
-                else:
-                    new_line += f"{param} {school}{emojis.DOT}"
-                    
+                new_line += f"{param} {school}{emojis.DOT}" 
             case database.SpellEffects.damage_per_total_pip_power:
                 new_line += f"{rounds} {school}{emojis.DAMAGE} per {emojis.ALL_ENEMIES}{emojis.PIP}"
             case database.SpellEffects.dampen:
                 new_line += f"Max {param} {emojis.PIP}"
             case database.SpellEffects.deferred_damage:
-                if protected:
-                    new_line += f"{param} {school}{emojis.PBOMB}"
-                else:
-                    new_line += f"{param} {school}{emojis.BOMB}"
+                new_line += f"{param} {school}{emojis.BOMB}"
                     
             case database.SpellEffects.detonate_over_time:
                 match disposition:
@@ -663,11 +664,11 @@ class Spells(commands.GroupCog, name="spell"):
             case database.SpellEffects.modify_over_time_duration:
                 match disposition:
                     case 0:
-                        new_line += f"Add {emojis.HOT}/{emojis.DOT}"
+                        new_line += f"Extend {emojis.HOT}/{emojis.DOT}"
                     case 1:
-                        new_line += f"Add {emojis.HOT}"
+                        new_line += f"Extend {emojis.HOT}"
                     case 2:
-                        new_line += f"Add {emojis.DOT}"
+                        new_line += f"Extend {emojis.DOT}"
             
             case database.SpellEffects.modify_pip_round_rate:
                 if param >= 0:
@@ -735,7 +736,7 @@ class Spells(commands.GroupCog, name="spell"):
                     new_line += f"{param} {emojis.SHADOW_PIP}"
             
             case database.SpellEffects.pacify:
-                new_line += f"Pacify"
+                new_line += f"{emojis.PACIFY}"
             case database.SpellEffects.pip_conversion:
                 if param >= 0:
                     new_line += f"+{param} {emojis.PIP} from Incoming Rank {pip_num} Spells"
@@ -902,7 +903,7 @@ class Spells(commands.GroupCog, name="spell"):
                     case 2:
                         new_line += f"Swap {param} {emojis.JINX}"
             case database.SpellEffects.taunt:
-                new_line += f"Taunt"
+                new_line += f"{emojis.THREAT}"
             case database.SpellEffects.un_polymorph:
                 new_line += f"Unpolymorph"
             case database.SpellEffects.untargetable:
@@ -972,6 +973,9 @@ class Spells(commands.GroupCog, name="spell"):
         if parent_is_convert and rank == 0:
             new_line = new_line.replace("+", "1: ")
             new_line = new_line.replace("% ", f"% of effect to ")
+        
+        if protected:
+            new_line = database.replace_with_protected_emojis(new_line)
         
         new_line += " "
         new_line += database.replace_target_with_emoji_string(target)
