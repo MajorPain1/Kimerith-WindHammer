@@ -991,14 +991,19 @@ class Spells(commands.GroupCog, name="spell"):
 
             if (effect_class == 7) or (effect_type != database.SpellEffects.invalid_spell_effect and effect_type != database.SpellEffects.shadow_self and effect_type != database.SpellEffects.convert_hanging_effect):
                 new_line = await self.get_string_from_effect(effect, parent_is_x_pip=parent_is_x_pip, parent_is_convert=parent_is_convert)
+                
+                if effect_class in [3, 5, 7]:
+                    new_line = f"[{new_line}]:"
+                
                 effect_string.append(f"{new_line}\n")
             
             match effect_class:
                 case 0: # class SpellEffect
                     await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_target=target, parent_id=effect_id)
                 
-                case 3 | 7: # class ConditionalSpellEffect, ShadowPactSpellEffect
+                case 3 | 5 | 7: # class ConditionalSpellEffect, TargetSpellEffect, ShadowPactSpellEffect
                     await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level, parent_target=target, parent_id=effect_id)
+                    effect_string.append("\n")
                 
                 case 1:
                     effect_string.append(f"\nRandom:\n")
@@ -1013,10 +1018,6 @@ class Spells(commands.GroupCog, name="spell"):
                 case 4:
                     effect_string.append(f"\n{self.replace_condition_with_emojis(condition, parent_target)}:\n")
                     await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level+1, parent_target=target, parent_id=effect_id)
-                    effect_string.append("\n")
-                
-                case 5: # class TargetSpellEffect
-                    await self.recursive_generate_effect_string(spell_effects, effect_string, nested_level, parent_target=target, parent_id=effect_id)
                  
                 case 6:
                     effect_string.append(f"\n{self.replace_condition_with_emojis(condition, parent_target, use_blade_trap=True)}:\n")
