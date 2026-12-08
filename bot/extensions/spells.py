@@ -195,7 +195,7 @@ class Spells(commands.GroupCog, name="spell"):
             " on": "",
             " has": "",
             " Any": "",
-            " 1": "",
+            " 1 ": " ",
             " Caster": f" {emojis.SELF}",
         }
         
