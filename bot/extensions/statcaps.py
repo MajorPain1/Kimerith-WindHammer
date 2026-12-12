@@ -293,7 +293,9 @@ class StatCaps(commands.GroupCog, name="statcaps"):
                 identifier = "SR"
             
             index = STAT_INDEX[identifier]+2
-            scaled_param = int(round((float(param) / float(current_cap_row[index])) * float(target_cap_row[index])))
+            percentage = float(param) / float(current_cap_row[index])
+            if percentage > 1.0: percentage = 1.0
+            scaled_param = int(round(percentage * float(target_cap_row[index])))
             
             if identifier.endswith("R"):
                 identifier = "R"
