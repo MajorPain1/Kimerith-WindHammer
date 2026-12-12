@@ -331,10 +331,10 @@ class Spells(commands.GroupCog, name="spell"):
             case database.SpellEffects.add_combat_trigger_list:
                 new_line += f"Add to Combat Trigger List"
             case database.SpellEffects.add_spell_to_deck:
-                object_name = (await self.fetch_object_name_from_id(param))[0][3].decode("utf-8").replace("_", "\_")
+                object_name = (await self.fetch_object_name_from_id(param))[0][3].decode("utf-8").replace("_", r"\_")
                 new_line += f"Add {object_name} To Deck"
             case database.SpellEffects.add_spell_to_hand:
-                object_name = (await self.fetch_object_name_from_id(param))[0][3].decode("utf-8").replace("_", "\_")
+                object_name = (await self.fetch_object_name_from_id(param))[0][3].decode("utf-8").replace("_", r"\_")
                 new_line += f"Add {object_name} To Hand"
             case database.SpellEffects.after_life:
                 new_line += f"{param} {school}{emojis.HEART} {emojis.AFTERLIFE}"
@@ -838,7 +838,7 @@ class Spells(commands.GroupCog, name="spell"):
             case database.SpellEffects.shadow_decrement_turn:
                 new_line += "Shadow Decrement Turn"
             case database.SpellEffects.spawn_creature | database.SpellEffects.summon_creature:
-                mob_name = (await self.fetch_mob_object_name_from_id(param))[0][2].decode("utf-8").replace("_", "\_")
+                mob_name = (await self.fetch_mob_object_name_from_id(param))[0][2].decode("utf-8").replace("_", r"\_")
                 new_line += f"Summon {mob_name}"
             case database.SpellEffects.steal_charm:
                 match disposition:

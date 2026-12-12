@@ -2,6 +2,7 @@ from typing import List, Optional, Literal
 from fuzzywuzzy import process, fuzz
 from operator import itemgetter
 from random import choice
+import re
 
 import discord
 from discord import app_commands, DMChannel, PartialMessageable
@@ -16,6 +17,86 @@ from ..menus import ItemView
 FIND_STAT_CAPS_QUERY = """
 SELECT * FROM statcaps WHERE level = ? AND school = ?;
 """
+
+STAT_STRING_DICT = {
+    # Base Stats
+    "P": f" {emojis.PIP}",
+    "PP": f" {emojis.POWER_PIP}",
+    "HP": f" {emojis.HEALTH}",
+    "M": f" {emojis.MANA}",
+    "PPC": f"% {emojis.POWER_PIP} Chance",
+    "SHAD": f" {emojis.SHADOW_PIP_STAT} Rating",
+    "ARCH": f" {emojis.ARCHMASTERY} Rating",
+    "OUT": f"% {emojis.OUTGOING}",
+    "INC": f"% {emojis.INCOMING}",
+    # Accuracy
+    "BA": f"% {emojis.BALANCE}{emojis.ACCURACY}",
+    "DA": f"% {emojis.DEATH}{emojis.ACCURACY}",
+    "FA": f"% {emojis.FIRE}{emojis.ACCURACY}",
+    "IA": f"% {emojis.ICE}{emojis.ACCURACY}",
+    "LA": f"% {emojis.LIFE}{emojis.ACCURACY}",
+    "MA": f"% {emojis.MYTH}{emojis.ACCURACY}",
+    "SA": f"% {emojis.STORM}{emojis.ACCURACY}",
+    # Pierce
+    "BP": f"% {emojis.BALANCE}{emojis.PIERCE}",
+    "DP": f"% {emojis.DEATH}{emojis.PIERCE}",
+    "FP": f"% {emojis.FIRE}{emojis.PIERCE}",
+    "IP": f"% {emojis.ICE}{emojis.PIERCE}",
+    "LP": f"% {emojis.LIFE}{emojis.PIERCE}",
+    "MP": f"% {emojis.MYTH}{emojis.PIERCE}",
+    "SP": f"% {emojis.STORM}{emojis.PIERCE}",
+    # Block
+    "BB": f" {emojis.BALANCE}{emojis.BLOCK}",
+    "DB": f" {emojis.DEATH}{emojis.BLOCK}",
+    "FB": f" {emojis.FIRE}{emojis.BLOCK}",
+    "IB": f" {emojis.ICE}{emojis.BLOCK}",
+    "LB": f" {emojis.LIFE}{emojis.BLOCK}",
+    "MB": f" {emojis.MYTH}{emojis.BLOCK}",
+    "SB": f" {emojis.STORM}{emojis.BLOCK}",
+    # Crit
+    "BC": f" {emojis.BALANCE}{emojis.CRIT}",
+    "DC": f" {emojis.DEATH}{emojis.CRIT}",
+    "FC": f" {emojis.FIRE}{emojis.CRIT}",
+    "IC": f" {emojis.ICE}{emojis.CRIT}",
+    "LC": f" {emojis.LIFE}{emojis.CRIT}",
+    "MC": f" {emojis.MYTH}{emojis.CRIT}",
+    "SC": f" {emojis.STORM}{emojis.CRIT}",
+    # Damage
+    "BD": f"% {emojis.BALANCE}{emojis.DAMAGE}",
+    "DD": f"% {emojis.DEATH}{emojis.DAMAGE}",
+    "FD": f"% {emojis.FIRE}{emojis.DAMAGE}",
+    "ID": f"% {emojis.ICE}{emojis.DAMAGE}",
+    "LD": f"% {emojis.LIFE}{emojis.DAMAGE}",
+    "MD": f"% {emojis.MYTH}{emojis.DAMAGE}",
+    "SD": f"% {emojis.STORM}{emojis.DAMAGE}",
+    # Pserve
+    "BS": f" {emojis.BALANCE}{emojis.PIP_CONVERSION}",
+    "DS": f" {emojis.DEATH}{emojis.PIP_CONVERSION}",
+    "FS": f" {emojis.FIRE}{emojis.PIP_CONVERSION}",
+    "IS": f" {emojis.ICE}{emojis.PIP_CONVERSION}",
+    "LS": f" {emojis.LIFE}{emojis.PIP_CONVERSION}",
+    "MS": f" {emojis.MYTH}{emojis.PIP_CONVERSION}",
+    "SS": f" {emojis.STORM}{emojis.PIP_CONVERSION}",
+    # Resist
+    "BR": f"% {emojis.BALANCE}{emojis.RESIST}",
+    "DR": f"% {emojis.DEATH}{emojis.RESIST}",
+    "FR": f"% {emojis.FIRE}{emojis.RESIST}",
+    "IR": f"% {emojis.ICE}{emojis.RESIST}",
+    "LR": f"% {emojis.LIFE}{emojis.RESIST}",
+    "MR": f"% {emojis.MYTH}{emojis.RESIST}",
+    "SR": f"% {emojis.STORM}{emojis.RESIST}",
+    "R": f"% {emojis.RESIST}"
+}
+
+STAT_INDEX = {key: i for i, key in enumerate(STAT_STRING_DICT)}
+
+STAT_PATTERN = re.compile(r"^(\d+)([A-Za-z]+)$")
+
+def split_stat(text):
+    match = STAT_PATTERN.match(text.strip())
+    if not match:
+        raise ValueError(f"Invalid stat string: {text!r}")
+    return match.group(1), match.group(2).upper()
 
 
 class StatCaps(commands.GroupCog, name="statcaps"):
@@ -96,83 +177,83 @@ class StatCaps(commands.GroupCog, name="statcaps"):
         s_resist = row[59]
 
         accuracy = [
-            f"{b_acc}% {emojis.BALANCE} {emojis.ACCURACY}",
-            f"{d_acc}% {emojis.DEATH} {emojis.ACCURACY}",
-            f"{f_acc}% {emojis.FIRE} {emojis.ACCURACY}",
-            f"{i_acc}% {emojis.ICE} {emojis.ACCURACY}",
-            f"{l_acc}% {emojis.LIFE} {emojis.ACCURACY}",
-            f"{m_acc}% {emojis.MYTH} {emojis.ACCURACY}",
-            f"{s_acc}% {emojis.STORM} {emojis.ACCURACY}",
+            f"{b_acc}{STAT_STRING_DICT["BA"]}",
+            f"{d_acc}{STAT_STRING_DICT["DA"]}",
+            f"{f_acc}{STAT_STRING_DICT["FA"]}",
+            f"{i_acc}{STAT_STRING_DICT["IA"]}",
+            f"{l_acc}{STAT_STRING_DICT["LA"]}",
+            f"{m_acc}{STAT_STRING_DICT["MA"]}",
+            f"{s_acc}{STAT_STRING_DICT["SA"]}",
         ]
 
         pierce = [
-            f"{b_ap}% {emojis.BALANCE} {emojis.PIERCE}",
-            f"{d_ap}% {emojis.DEATH} {emojis.PIERCE}",
-            f"{f_ap}% {emojis.FIRE} {emojis.PIERCE}",
-            f"{i_ap}% {emojis.ICE} {emojis.PIERCE}",
-            f"{l_ap}% {emojis.LIFE} {emojis.PIERCE}",
-            f"{m_ap}% {emojis.MYTH} {emojis.PIERCE}",
-            f"{s_ap}% {emojis.STORM} {emojis.PIERCE}",
+            f"{b_ap}{STAT_STRING_DICT["BP"]}",
+            f"{d_ap}{STAT_STRING_DICT["DP"]}",
+            f"{f_ap}{STAT_STRING_DICT["FP"]}",
+            f"{i_ap}{STAT_STRING_DICT["IP"]}",
+            f"{l_ap}{STAT_STRING_DICT["LP"]}",
+            f"{m_ap}{STAT_STRING_DICT["MP"]}",
+            f"{s_ap}{STAT_STRING_DICT["SP"]}",
         ]
 
         block = [
-            f"{b_block} {emojis.BALANCE} {emojis.BLOCK}",
-            f"{d_block} {emojis.DEATH} {emojis.BLOCK}",
-            f"{f_block} {emojis.FIRE} {emojis.BLOCK}",
-            f"{i_block} {emojis.ICE} {emojis.BLOCK}",
-            f"{l_block} {emojis.LIFE} {emojis.BLOCK}",
-            f"{m_block} {emojis.MYTH} {emojis.BLOCK}",
-            f"{s_block} {emojis.STORM} {emojis.BLOCK}",
+            f"{b_block}{STAT_STRING_DICT["BB"]}",
+            f"{d_block}{STAT_STRING_DICT["DB"]}",
+            f"{f_block}{STAT_STRING_DICT["FB"]}",
+            f"{i_block}{STAT_STRING_DICT["IB"]}",
+            f"{l_block}{STAT_STRING_DICT["LB"]}",
+            f"{m_block}{STAT_STRING_DICT["MB"]}",
+            f"{s_block}{STAT_STRING_DICT["SB"]}",
         ]
 
         crit = [
-            f"{b_crit} {emojis.BALANCE} {emojis.CRIT}",
-            f"{d_crit} {emojis.DEATH} {emojis.CRIT}",
-            f"{f_crit} {emojis.FIRE} {emojis.CRIT}",
-            f"{i_crit} {emojis.ICE} {emojis.CRIT}",
-            f"{l_crit} {emojis.LIFE} {emojis.CRIT}",
-            f"{m_crit} {emojis.MYTH} {emojis.CRIT}",
-            f"{s_crit} {emojis.STORM} {emojis.CRIT}",
+            f"{b_crit}{STAT_STRING_DICT["BC"]}",
+            f"{d_crit}{STAT_STRING_DICT["DC"]}",
+            f"{f_crit}{STAT_STRING_DICT["FC"]}",
+            f"{i_crit}{STAT_STRING_DICT["IC"]}",
+            f"{l_crit}{STAT_STRING_DICT["LC"]}",
+            f"{m_crit}{STAT_STRING_DICT["MC"]}",
+            f"{s_crit}{STAT_STRING_DICT["SC"]}",
         ]
 
         damage = [
-            f"{b_damage}% {emojis.BALANCE} {emojis.DAMAGE}",
-            f"{d_damage}% {emojis.DEATH} {emojis.DAMAGE}",
-            f"{f_damage}% {emojis.FIRE} {emojis.DAMAGE}",
-            f"{i_damage}% {emojis.ICE} {emojis.DAMAGE}",
-            f"{l_damage}% {emojis.LIFE} {emojis.DAMAGE}",
-            f"{m_damage}% {emojis.MYTH} {emojis.DAMAGE}",
-            f"{s_damage}% {emojis.STORM} {emojis.DAMAGE}",
+            f"{b_damage}{STAT_STRING_DICT["BD"]}",
+            f"{d_damage}{STAT_STRING_DICT["DD"]}",
+            f"{f_damage}{STAT_STRING_DICT["FD"]}",
+            f"{i_damage}{STAT_STRING_DICT["ID"]}",
+            f"{l_damage}{STAT_STRING_DICT["LD"]}",
+            f"{m_damage}{STAT_STRING_DICT["MD"]}",
+            f"{s_damage}{STAT_STRING_DICT["SD"]}",
         ]
 
         pserve = [
-            f"{b_pserve} {emojis.BALANCE} {emojis.PIP_CONVERSION}",
-            f"{d_pserve} {emojis.DEATH} {emojis.PIP_CONVERSION}",
-            f"{f_pserve} {emojis.FIRE} {emojis.PIP_CONVERSION}",
-            f"{i_pserve} {emojis.ICE} {emojis.PIP_CONVERSION}",
-            f"{l_pserve} {emojis.LIFE} {emojis.PIP_CONVERSION}",
-            f"{m_pserve} {emojis.MYTH} {emojis.PIP_CONVERSION}",
-            f"{s_pserve} {emojis.STORM} {emojis.PIP_CONVERSION}",
+            f"{b_pserve}{STAT_STRING_DICT["BS"]}",
+            f"{d_pserve}{STAT_STRING_DICT["DS"]}",
+            f"{f_pserve}{STAT_STRING_DICT["FS"]}",
+            f"{i_pserve}{STAT_STRING_DICT["IS"]}",
+            f"{l_pserve}{STAT_STRING_DICT["LS"]}",
+            f"{m_pserve}{STAT_STRING_DICT["MS"]}",
+            f"{s_pserve}{STAT_STRING_DICT["SS"]}",
         ]
 
         resist = [
-            f"{b_resist}% {emojis.BALANCE} {emojis.RESIST}",
-            f"{d_resist}% {emojis.DEATH} {emojis.RESIST}",
-            f"{f_resist}% {emojis.FIRE} {emojis.RESIST}",
-            f"{i_resist}% {emojis.ICE} {emojis.RESIST}",
-            f"{l_resist}% {emojis.LIFE} {emojis.RESIST}",
-            f"{m_resist}% {emojis.MYTH} {emojis.RESIST}",
-            f"{s_resist}% {emojis.STORM} {emojis.RESIST}",
+            f"{b_resist}{STAT_STRING_DICT["BR"]}",
+            f"{d_resist}{STAT_STRING_DICT["DR"]}",
+            f"{f_resist}{STAT_STRING_DICT["FR"]}",
+            f"{i_resist}{STAT_STRING_DICT["IR"]}",
+            f"{l_resist}{STAT_STRING_DICT["LR"]}",
+            f"{m_resist}{STAT_STRING_DICT["MR"]}",
+            f"{s_resist}{STAT_STRING_DICT["SR"]}",
         ]
 
         extra = [
-            f"{ppc}% {emojis.POWER_PIP} Chance",
-            f"{shad_rating} {emojis.SHADOW_PIP_STAT} Rating",
-            f"{archmastery} {emojis.ARCHMASTERY} Rating",
-            f"{outgoing}% {emojis.OUTGOING}",
-            f"{incoming}% {emojis.INCOMING}",
-            f"+{max_pips} {emojis.PIP}",
-            f"+{max_power_pips} {emojis.POWER_PIP}"
+            f"{ppc}{STAT_STRING_DICT["PPC"]}",
+            f"{shad_rating}{STAT_STRING_DICT["SHAD"]}",
+            f"{archmastery}{STAT_STRING_DICT["ARCH"]}",
+            f"{outgoing}{STAT_STRING_DICT["OUT"]}",
+            f"{incoming}{STAT_STRING_DICT["INC"]}",
+            f"+{max_pips}{STAT_STRING_DICT["P"]}",
+            f"+{max_power_pips}{STAT_STRING_DICT["PP"]}",
         ]
 
         embed = (
@@ -189,6 +270,42 @@ class StatCaps(commands.GroupCog, name="statcaps"):
             .add_field(name="Pierce", value="\n".join(pierce))
             .add_field(name="Pip Conserve", value="\n".join(pserve))
             .add_field(name="Extra", value="\n".join(extra))
+        )
+
+        return embed
+
+    async def build_scale_embed(self, current_cap_row, target_cap_row, stat_string: str) -> discord.Embed:
+        current_level = current_cap_row[0]
+        target_level = target_cap_row[0]
+        school = current_cap_row[1]
+        
+        stat_string_list = stat_string.upper().split(" ")
+        before_list = []
+        after_list = []
+        
+        for stat in stat_string_list:
+            try:
+                param, identifier = split_stat(stat)
+            except ValueError:
+                continue
+            
+            index = STAT_INDEX[identifier]+2
+            scaled_param = int(round((float(param) / float(current_cap_row[index])) * float(target_cap_row[index])))
+            
+            if identifier.endswith("R"):
+                identifier = "R"
+            
+            emoji_display = STAT_STRING_DICT[identifier]
+            before_list.append(f"{param}{emoji_display}")
+            after_list.append(f"{scaled_param}{emoji_display}")
+
+        embed = (
+            discord.Embed(
+                color=database.make_school_color(school),
+            )
+            .set_author(name=f"Scaling {_SCHOOLS_STR[school-2]} Level {current_level}->{target_level}", icon_url=database.translate_school(school).url)
+            .add_field(name="Before", value="\n".join(before_list))
+            .add_field(name="After", value="\n".join(after_list))
         )
 
         return embed
@@ -215,6 +332,36 @@ class StatCaps(commands.GroupCog, name="statcaps"):
             await view.start(interaction)
         else:
             embed = discord.Embed(description="Level Range must be between 10 to 180").set_author(name=f"Unknown Stat Cap", icon_url=emojis.UNIVERSAL.url)
+            await interaction.followup.send(embed=embed)
+
+    @app_commands.command(name="scale", description="Scales stats from one level band to another")
+    @app_commands.describe(stat_string="R, P, PP, HP, M, PPC, SHAD, ARCH, OUT, INC; School 1st char, Stat 2nd char EX: 160BD is 160 Balance Damage")
+    async def scale(
+        self, 
+        interaction: discord.Interaction,
+        current_level: int,
+        target_level: int,
+        school: Literal["Fire", "Ice", "Storm", "Myth", "Life", "Death", "Balance"],
+        stat_string: str = "",
+    ):
+        current_level = int(current_level/10)*10
+        target_level = int(target_level/10)*10
+        await interaction.response.defer()
+        
+        if type(interaction.channel) is DMChannel or type(interaction.channel) is PartialMessageable:
+            logger.info("{} requested stat cap scaling for '{}'->'{}' '{}'", interaction.user.name, current_level, target_level, school)
+        else:
+            logger.info("{} requested stat cap scaling for '{}'->'{}' '{}' in channel #{} of {}", interaction.user.name, current_level, target_level, school, interaction.channel.name, interaction.guild.name)
+        
+        if current_level >= 10 and current_level <= 190 and target_level >= 10 and target_level <= 190:
+            current_cap_rows = await self.fetch_stat_cap(level=current_level, school=(_SCHOOLS_STR.index(school)+2))
+            target_cap_rows = await self.fetch_stat_cap(level=target_level, school=(_SCHOOLS_STR.index(school)+2))
+        
+            embed = await self.build_scale_embed(current_cap_rows[0], target_cap_rows[0], stat_string)
+            await interaction.followup.send(embed=embed)
+        
+        else:
+            embed = discord.Embed(description="Level Range must be between 10 to 190").set_author(name=f"Unknown Stat Cap", icon_url=emojis.UNIVERSAL.url)
             await interaction.followup.send(embed=embed)
 
 
