@@ -336,8 +336,8 @@ class Mobs(commands.GroupCog, name="mob"):
                 description=f"{base}{database.DAMAGE} Base\n\nStats:\n{damage}% {school_emoji}{database.DAMAGE}\n{pierce}% {school_emoji}{database.PIERCE}\n{critical} {school_emoji}{database.CRIT}\n{mob_buff}% {school_emoji}{database.RESIST}\n{mob_block} {school_emoji}{database.BLOCK}\n\nBuffs: {buffs}"
             )
             .set_author(name=f"Damage Calc on {mob_name}\n({real_name}: {mob_id})\nHP {hp}", icon_url=database.translate_school(mob_school).url)
-            .add_field(name="No Crit Damage", value=f"{no_crit:,}{database.DAMAGE}")
-            .add_field(name="Crit Damage", value=f"{crit:,}{database.DAMAGE}")
+            .add_field(name="No Crit Damage", value=f"{no_crit:,}{database.DAMAGE}{int(no_crit>=hp)*f"{emojis.RITUAL}"}")
+            .add_field(name="Crit Damage", value=f"{crit:,}{database.DAMAGE}{int(crit>=hp)*f"{emojis.RITUAL}"}")
         )
         
         discord_file = None
