@@ -264,7 +264,7 @@ class Stats(commands.GroupCog, name="item"):
                 await interaction.followup.send(embed=embed)
         
         elif search_by == "ID":
-            rows = await self.fetch_object_name(name)
+            rows = await self.fetch_id(name)
             if not rows:
                 embed = discord.Embed(description=f"No items with ID {name} found.").set_author(name=f"Searching: {name}", icon_url=emojis.UNIVERSAL.url)
                 await interaction.followup.send(embed=embed)
