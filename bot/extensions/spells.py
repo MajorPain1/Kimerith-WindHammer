@@ -191,6 +191,8 @@ class Spells(commands.GroupCog, name="spell"):
             " HP": f" {emojis.HEALTH}",
             f" {emojis.ALL_ENEMIES} Team": f" {emojis.ALL_ENEMIES_SQUARE}",
             f" {emojis.ALL_FRIENDS} Team": f" {emojis.ALL_FRIENDS_SQUARE}",
+            f"{emojis.MINION} {emojis.MINION}": f"{emojis.MINION}",
+            f"{emojis.MINION}{emojis.MINION}": f"{emojis.MINION}",
             " Team": "",
             " on": "",
             " has": "",
