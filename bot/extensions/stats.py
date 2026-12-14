@@ -283,7 +283,11 @@ class Stats(commands.GroupCog, name="item"):
         
         # Item list
         for id in id_list:
-            item = (await self.fetch_id(id))[0]
+            try:
+                item = (await self.fetch_id(id))[0]
+            except IndexError:
+                continue
+            
             object_name = item[2].decode()
             item_name = item[19]
             kind = database.ItemKind(item[6])
