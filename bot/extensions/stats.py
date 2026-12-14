@@ -8,7 +8,7 @@ from discord import app_commands, DMChannel, PartialMessageable
 from discord.ext import commands
 from loguru import logger
 
-from ..database import StatObject
+from ..database import StatObject, _SCHOOLS_STR
 from .. import TheBot, database, emojis
 from ..menus import ItemView
 
@@ -62,6 +62,12 @@ INNER JOIN locale_en ON locale_en.id == items.name
 WHERE items.id == ?
 """
 
+FIND_MAGICXPCONFIG_QUERY = """
+SELECT * FROM magicxpconfig
+WHERE magicxpconfig.level == ? and magicxpconfig.school == ?
+"""
+
+
 
 class Stats(commands.GroupCog, name="item"):
     def __init__(self, bot: TheBot):
@@ -75,6 +81,10 @@ class Stats(commands.GroupCog, name="item"):
         name_bytes = name.encode('utf-8')
         async with self.bot.db.execute(FIND_ITEM_OBJECT_NAME_QUERY, (name_bytes,)) as cursor:
             return await cursor.fetchall()
+    
+    async def fetch_base_school_stats(self, level: int, school: int) -> tuple:
+        async with self.bot.db.execute(FIND_MAGICXPCONFIG_QUERY, (level,school)) as cursor:
+            return await cursor.fetchone()
         
     async def fetch_itemcard_object_name(self, id: str) -> List[tuple]:
         async with self.bot.db.execute(FIND_ITEMCARD_OBJECT_NAME_QUERY, (id,)) as cursor:
@@ -240,6 +250,77 @@ class Stats(commands.GroupCog, name="item"):
 
         return embed
 
+    async def build_set_embed(self, level: int, school: int, base_stats: tuple, id_string: str, override_string: str) -> discord.Embed:
+        base_statobjects = database.convert_base_stats_to_statobjects(base_stats)
+        id_list = id_string.split(",")
+        item_list = []
+        override_stats = []
+        
+        # Override stat list
+        combined = {}
+        if override_string != "":
+            for stat in override_string.split(" "):
+                try:
+                    param, identifier = database.split_stat(stat)
+                    statobject = database.code_to_statobject(identifier, int(param))
+                    override_stats.append(statobject)
+                except ValueError:
+                    continue
+                
+                if statobject.order in combined:
+                    combined[statobject.order].value += statobject.value
+                else:
+                    combined[statobject.order] = statobject
+            
+            parsed_overrides = list(combined.values())
+
+            override_stats = [
+                s.to_string()
+                for s in sorted(parsed_overrides, key=lambda s: s.order)
+                if s.value != 0
+            ]
+            base_statobjects.extend(parsed_overrides)
+        
+        # Item list
+        for id in id_list:
+            item = (await self.fetch_id(id))[0]
+            object_name = item[2].decode()
+            item_name = item[19]
+            kind = database.ItemKind(item[6])
+            item_list.append((kind, f"{database.get_item_str(kind)}: {item_name}"))
+        
+        item_list = sorted(item_list, key=lambda item: item[0])
+        _return_items = []
+        for item in item_list:
+            _return_items.append(item[1])
+        item_list = _return_items
+        
+        # Stat list
+        await database.sum_stats(self.bot.db, base_statobjects, id_list)
+        
+        stats = sorted(base_statobjects, key=lambda stat: stat.order)
+        _return_stats = []
+        for stat in stats:
+            stat: StatObject
+            if stat.value != 0:
+                _return_stats.append(stat.to_string())
+        stats = _return_stats
+        
+        
+        embed = (
+            discord.Embed(
+                color=database.make_school_color(school),
+                description="\n".join(stats) or "\u200b",
+            )
+            .set_author(name=f"Item Set Level {level}", icon_url=database.translate_school(school).url)
+            .add_field(name="Items", value=database.replace_consecutive_duplicates("\n".join(item_list)))
+        )
+        
+        if override_string != "":
+            embed.add_field(name="Override Stats", value="\n".join(override_stats))
+        
+        return embed
+
     @app_commands.command(name="find", description="Finds a Wizard101 item by name")
     @app_commands.describe(name="The name of the item to search for")
     async def find(
@@ -338,6 +419,31 @@ class Stats(commands.GroupCog, name="item"):
 
             await interaction.followup.send(embed=embed)
 
+    @app_commands.command(name="set", description="Compiles a set given a list of ids separated by commas")
+    async def set(
+        self, 
+        interaction: discord.Interaction, 
+        level: int,
+        school: Literal["Fire", "Ice", "Storm", "Myth", "Life", "Death", "Balance"],
+        id_string: str,
+        override_string: Optional[str] = "",
+    ):
+        level = int(level/10)*10
+        await interaction.response.defer()
+        
+        if type(interaction.channel) is DMChannel or type(interaction.channel) is PartialMessageable:
+            logger.info("{} compiled set of items", interaction.user.name)
+        else:
+            logger.info("{} compiled set of items in channel #{} of {}", interaction.user.name, interaction.channel.name, interaction.guild.name)
+        
+        if level >= 1 and level <= 190:
+            base_stats = await self.fetch_base_school_stats(level=level, school=(_SCHOOLS_STR.index(school)+2))
+            embed = await self.build_set_embed(level, (_SCHOOLS_STR.index(school)+2), base_stats, id_string, override_string)
+            await interaction.followup.send(embed=embed)
+        
+        else:
+            embed = discord.Embed(description="Level Range must be between 1 to 190").set_author(name=f"Uncorrect Level", icon_url=emojis.UNIVERSAL.url)
+            await interaction.followup.send(embed=embed)
         
         
 

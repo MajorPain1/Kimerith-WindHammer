@@ -9,7 +9,7 @@ from discord import app_commands, DMChannel, PartialMessageable
 from discord.ext import commands
 from loguru import logger
 
-from ..database import StatObject, _SCHOOLS_STR
+from ..database import StatObject, _SCHOOLS_STR, STAT_STRING_DICT
 from .. import TheBot, database, emojis
 from ..menus import ItemView
 
@@ -18,85 +18,7 @@ FIND_STAT_CAPS_QUERY = """
 SELECT * FROM statcaps WHERE level = ? AND school = ?;
 """
 
-STAT_STRING_DICT = {
-    # Base Stats
-    "P": f" {emojis.PIP}",
-    "PP": f" {emojis.POWER_PIP}",
-    "HP": f" {emojis.HEALTH}",
-    "M": f" {emojis.MANA}",
-    "PPC": f"% {emojis.POWER_PIP} Chance",
-    "SHAD": f" {emojis.SHADOW_PIP_STAT} Rating",
-    "ARCH": f" {emojis.ARCHMASTERY} Rating",
-    "OUT": f"% {emojis.OUTGOING}",
-    "INC": f"% {emojis.INCOMING}",
-    # Accuracy
-    "BA": f"% {emojis.BALANCE}{emojis.ACCURACY}",
-    "DA": f"% {emojis.DEATH}{emojis.ACCURACY}",
-    "FA": f"% {emojis.FIRE}{emojis.ACCURACY}",
-    "IA": f"% {emojis.ICE}{emojis.ACCURACY}",
-    "LA": f"% {emojis.LIFE}{emojis.ACCURACY}",
-    "MA": f"% {emojis.MYTH}{emojis.ACCURACY}",
-    "SA": f"% {emojis.STORM}{emojis.ACCURACY}",
-    # Pierce
-    "BP": f"% {emojis.BALANCE}{emojis.PIERCE}",
-    "DP": f"% {emojis.DEATH}{emojis.PIERCE}",
-    "FP": f"% {emojis.FIRE}{emojis.PIERCE}",
-    "IP": f"% {emojis.ICE}{emojis.PIERCE}",
-    "LP": f"% {emojis.LIFE}{emojis.PIERCE}",
-    "MP": f"% {emojis.MYTH}{emojis.PIERCE}",
-    "SP": f"% {emojis.STORM}{emojis.PIERCE}",
-    # Block
-    "BB": f" {emojis.BALANCE}{emojis.BLOCK}",
-    "DB": f" {emojis.DEATH}{emojis.BLOCK}",
-    "FB": f" {emojis.FIRE}{emojis.BLOCK}",
-    "IB": f" {emojis.ICE}{emojis.BLOCK}",
-    "LB": f" {emojis.LIFE}{emojis.BLOCK}",
-    "MB": f" {emojis.MYTH}{emojis.BLOCK}",
-    "SB": f" {emojis.STORM}{emojis.BLOCK}",
-    # Crit
-    "BC": f" {emojis.BALANCE}{emojis.CRIT}",
-    "DC": f" {emojis.DEATH}{emojis.CRIT}",
-    "FC": f" {emojis.FIRE}{emojis.CRIT}",
-    "IC": f" {emojis.ICE}{emojis.CRIT}",
-    "LC": f" {emojis.LIFE}{emojis.CRIT}",
-    "MC": f" {emojis.MYTH}{emojis.CRIT}",
-    "SC": f" {emojis.STORM}{emojis.CRIT}",
-    # Damage
-    "BD": f"% {emojis.BALANCE}{emojis.DAMAGE}",
-    "DD": f"% {emojis.DEATH}{emojis.DAMAGE}",
-    "FD": f"% {emojis.FIRE}{emojis.DAMAGE}",
-    "ID": f"% {emojis.ICE}{emojis.DAMAGE}",
-    "LD": f"% {emojis.LIFE}{emojis.DAMAGE}",
-    "MD": f"% {emojis.MYTH}{emojis.DAMAGE}",
-    "SD": f"% {emojis.STORM}{emojis.DAMAGE}",
-    # Pserve
-    "BS": f" {emojis.BALANCE}{emojis.PIP_CONVERSION}",
-    "DS": f" {emojis.DEATH}{emojis.PIP_CONVERSION}",
-    "FS": f" {emojis.FIRE}{emojis.PIP_CONVERSION}",
-    "IS": f" {emojis.ICE}{emojis.PIP_CONVERSION}",
-    "LS": f" {emojis.LIFE}{emojis.PIP_CONVERSION}",
-    "MS": f" {emojis.MYTH}{emojis.PIP_CONVERSION}",
-    "SS": f" {emojis.STORM}{emojis.PIP_CONVERSION}",
-    # Resist
-    "BR": f"% {emojis.BALANCE}{emojis.RESIST}",
-    "DR": f"% {emojis.DEATH}{emojis.RESIST}",
-    "FR": f"% {emojis.FIRE}{emojis.RESIST}",
-    "IR": f"% {emojis.ICE}{emojis.RESIST}",
-    "LR": f"% {emojis.LIFE}{emojis.RESIST}",
-    "MR": f"% {emojis.MYTH}{emojis.RESIST}",
-    "SR": f"% {emojis.STORM}{emojis.RESIST}",
-    "R": f"% {emojis.RESIST}"
-}
-
 STAT_INDEX = {key: i for i, key in enumerate(STAT_STRING_DICT)}
-
-STAT_PATTERN = re.compile(r"^(\d+)([A-Za-z]+)$")
-
-def split_stat(text):
-    match = STAT_PATTERN.match(text.strip())
-    if not match:
-        raise ValueError(f"Invalid stat string: {text!r}")
-    return match.group(1), match.group(2).upper()
 
 
 class StatCaps(commands.GroupCog, name="statcaps"):
@@ -285,7 +207,7 @@ class StatCaps(commands.GroupCog, name="statcaps"):
         
         for stat in stat_string_list:
             try:
-                param, identifier = split_stat(stat)
+                param, identifier = database.split_stat(stat)
             except ValueError:
                 continue
             

@@ -1,8 +1,9 @@
 from enum import IntFlag, Enum
 from struct import unpack
 from typing import Tuple, List
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
+import re
 
 import discord
 
@@ -643,6 +644,133 @@ _STAT_ORDER_TABLE = [
     _fnv_1a(b"CanonicalMaxManaPercentReduce"),
 ]
 
+STAT_STRING_DICT = {
+    # Base Stats
+    "P": f" {PIP}",
+    "PP": f" {POWER_PIP}",
+    "HP": f" {HEALTH}",
+    "M": f" {MANA}",
+    "PPC": f"% {POWER_PIP} Chance",
+    "SHAD": f" {SHADOW_PIP_STAT} Rating",
+    "ARCH": f" {ARCHMASTERY} Rating",
+    "OUT": f"% {OUTGOING}",
+    "INC": f"% {INCOMING}",
+    # Accuracy
+    "BA": f"% {BALANCE}{ACCURACY}",
+    "DA": f"% {DEATH}{ACCURACY}",
+    "FA": f"% {FIRE}{ACCURACY}",
+    "IA": f"% {ICE}{ACCURACY}",
+    "LA": f"% {LIFE}{ACCURACY}",
+    "MA": f"% {MYTH}{ACCURACY}",
+    "SA": f"% {STORM}{ACCURACY}",
+    # Pierce
+    "BP": f"% {BALANCE}{PIERCE}",
+    "DP": f"% {DEATH}{PIERCE}",
+    "FP": f"% {FIRE}{PIERCE}",
+    "IP": f"% {ICE}{PIERCE}",
+    "LP": f"% {LIFE}{PIERCE}",
+    "MP": f"% {MYTH}{PIERCE}",
+    "SP": f"% {STORM}{PIERCE}",
+    # Block
+    "BB": f" {BALANCE}{BLOCK}",
+    "DB": f" {DEATH}{BLOCK}",
+    "FB": f" {FIRE}{BLOCK}",
+    "IB": f" {ICE}{BLOCK}",
+    "LB": f" {LIFE}{BLOCK}",
+    "MB": f" {MYTH}{BLOCK}",
+    "SB": f" {STORM}{BLOCK}",
+    # Crit
+    "BC": f" {BALANCE}{CRIT}",
+    "DC": f" {DEATH}{CRIT}",
+    "FC": f" {FIRE}{CRIT}",
+    "IC": f" {ICE}{CRIT}",
+    "LC": f" {LIFE}{CRIT}",
+    "MC": f" {MYTH}{CRIT}",
+    "SC": f" {STORM}{CRIT}",
+    # Damage
+    "BD": f"% {BALANCE}{DAMAGE}",
+    "DD": f"% {DEATH}{DAMAGE}",
+    "FD": f"% {FIRE}{DAMAGE}",
+    "ID": f"% {ICE}{DAMAGE}",
+    "LD": f"% {LIFE}{DAMAGE}",
+    "MD": f"% {MYTH}{DAMAGE}",
+    "SD": f"% {STORM}{DAMAGE}",
+    # Pserve
+    "BS": f" {BALANCE}{PIP_CONVERSION}",
+    "DS": f" {DEATH}{PIP_CONVERSION}",
+    "FS": f" {FIRE}{PIP_CONVERSION}",
+    "IS": f" {ICE}{PIP_CONVERSION}",
+    "LS": f" {LIFE}{PIP_CONVERSION}",
+    "MS": f" {MYTH}{PIP_CONVERSION}",
+    "SS": f" {STORM}{PIP_CONVERSION}",
+    # Resist
+    "BR": f"% {BALANCE}{RESIST}",
+    "DR": f"% {DEATH}{RESIST}",
+    "FR": f"% {FIRE}{RESIST}",
+    "IR": f"% {ICE}{RESIST}",
+    "LR": f"% {LIFE}{RESIST}",
+    "MR": f"% {MYTH}{RESIST}",
+    "SR": f"% {STORM}{RESIST}",
+    "R": f"% {RESIST}",
+}
+
+SCHOOL_CODES = {
+    "B": "Balance",
+    "D": "Death",
+    "F": "Fire",
+    "I": "Ice",
+    "L": "Life",
+    "M": "Myth",
+    "S": "Storm",
+}
+
+STAT_TYPE_CODES = {
+    "A": "Accuracy",
+    "P": "ArmorPiercing",
+    "B": "Block",
+    "C": "CriticalHit",
+    "D": "Damage",
+    "S": "PipConversion",
+    "R": "ReduceDamage",
+}
+
+SPECIAL_CODES = {
+    "HP": "CanonicalMaxHealth",
+    "M": "CanonicalMaxMana",
+    "PPC": "CanonicalPowerPip",
+    "SHAD": "CanonicalShadowPipRating",
+    "ARCH": "CanonicalAllArchmastery",
+    "OUT": "CanonicalLifeHealing",
+    "INC": "CanonicalIncHealing",
+    "R": "CanonicalAllReduceDamage",
+    "D": "CanonicalAllDamage",
+    "P": "CanonicalAllArmorPiercing",
+    "A": "CanonicalAllAccuracy"
+}
+
+
+def code_to_canonical(code: str) -> str | None:
+    code = code.upper()
+    if code in SPECIAL_CODES:
+        return SPECIAL_CODES[code]
+    if len(code) == 2 and code[0] in SCHOOL_CODES and code[1] in STAT_TYPE_CODES:
+        return f"Canonical{SCHOOL_CODES[code[0]]}{STAT_TYPE_CODES[code[1]]}"
+    return None
+
+def code_to_statobject(code: str, value: int) -> StatObject:
+    code = code.upper()
+    canonical = code_to_canonical(code)
+
+    if canonical is not None:
+        order, string = translate_stat(_fnv_1a(canonical.encode()))
+        return StatObject(order, value, string)
+
+    # Codes with no canonical stat (P, PP) fall back to STAT_STRING_DICT
+    if code in STAT_STRING_DICT:
+        return StatObject(2000000, value, STAT_STRING_DICT[code])
+
+    raise ValueError(f"Unknown stat code: {code}")
+
 def translate_stat(stat: int) -> Tuple[int, str, bool]:
     try:
         display_stat = _STAT_DISPLAY_TABLE[stat]
@@ -911,11 +1039,69 @@ async def sum_stats(db, existing_stats: List[StatObject], equipped_items: List[i
             existing_stat = existing_stats_dict.get(stat.order)
             
             if existing_stat is not None:
-                index = getStatIndexFromList(existing_stats, existing_stat.order)
-                existing_stats[index].value = stat.value + existing_stat.value
+                existing_stat.value += stat.value
             else:
                 existing_stats.append(stat)
                 existing_stats_dict[stat.order] = stat
+
+def convert_base_stats_to_statobjects(base_stats: tuple) -> List[StatObject]:
+    statobjects = []
+    to_translate = [
+        b"CanonicalAllArchmastery",
+        b"CanonicalMaxHealth",
+        b"CanonicalMaxMana",
+        b"CanonicalPowerPip",
+        b"CanonicalAllPipConversion",
+        b"CanonicalFirePipConversion",
+        b"CanonicalIcePipConversion",
+        b"CanonicalStormPipConversion",
+        b"CanonicalMythPipConversion",
+        b"CanonicalLifePipConversion",
+        b"CanonicalDeathPipConversion",
+        b"CanonicalBalancePipConversion",
+        b"CanonicalShadowPipRating"
+    ]
+    
+    for i, stat in enumerate(to_translate):
+        order, stat_string = translate_stat(_fnv_1a(stat))
+        statobjects.append(StatObject(order, base_stats[i+2], stat_string))
+    
+    return statobjects
+
+def replace_consecutive_duplicates(input_string):
+    # Split the input into lines
+    lines = input_string.splitlines()
+    result = []
+    i = 0
+
+    while i < len(lines):
+        current_line = lines[i]
+        count = 1
+
+        # Check for consecutive duplicates
+        while i + 1 < len(lines) and lines[i + 1] == current_line:
+            count += 1
+            i += 1
+
+        # Add the line with the count if there are duplicates
+        if count > 1 and current_line.strip() != "":
+            result.append(f"{current_line} x{count}")
+        else:
+            result.append(current_line)
+        
+        # Move to the next line
+        i += 1
+
+    # Join the processed lines back into a string
+    return "\n".join(result)
+
+STAT_PATTERN = re.compile(r"^(\d+)([A-Za-z]+)$")
+
+def split_stat(text):
+    match = STAT_PATTERN.match(text.strip())
+    if not match:
+        raise ValueError(f"Invalid stat string: {text!r}")
+    return match.group(1), match.group(2).upper()
 
 class Buff:
     def __init__(self, value, is_pierce):

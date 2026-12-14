@@ -216,33 +216,6 @@ class Spells(commands.GroupCog, name="spell"):
         
         return string
 
-    def replace_consecutive_duplicates(self, input_string):
-        # Split the input into lines
-        lines = input_string.splitlines()
-        result = []
-        i = 0
-
-        while i < len(lines):
-            current_line = lines[i]
-            count = 1
-
-            # Check for consecutive duplicates
-            while i + 1 < len(lines) and lines[i + 1] == current_line:
-                count += 1
-                i += 1
-
-            # Add the line with the count if there are duplicates
-            if count > 1 and current_line.strip() != "":
-                result.append(f"{current_line} x{count}")
-            else:
-                result.append(current_line)
-            
-            # Move to the next line
-            i += 1
-
-        # Join the processed lines back into a string
-        return "\n".join(result)
-
     def remove_index_from_string(self, text, index):
         return text[:index] + "@" + text[index+1:]
     
@@ -1143,7 +1116,7 @@ class Spells(commands.GroupCog, name="spell"):
         if show_spell_effects:
             spell_effects = await self.fetch_real_spell_effects(spell_id, num_targets=num_targets)
             parsed_description = (await self.generate_spell_effects_description(spell_effects))
-            parsed_description = self.replace_consecutive_duplicates(parsed_description)
+            parsed_description = database.replace_consecutive_duplicates(parsed_description)
             if len(parsed_description) > 4000:
                 parsed_description = self.condense_conditionals(parsed_description)
             
